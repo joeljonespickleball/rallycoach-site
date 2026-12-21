@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="assets/logo-shield.png">
+<title>RallyCoach — The coaching platform for pickleball instructors and programs</title>
+<meta name="description" content="RallyCoach is the coaching platform for pickleball instructors and programs: lesson scheduling, session planning, player development records, payments and lesson packages — available courtside, even offline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* RallyCoach app palette: deep navy, teal, ball lime */
+  --court:#0a7d8a; --court-deep:#0a2b36; --court-bright:#0b7a87;
+  --navy:#0a2b36; --navy-2:#12262e; --logo-navy:#18252f; --teal-bright:#00b2bd;
+  --ball:#d4ec4e; --ball-ink:#26330a;
+  --bg:#f7faf9; --surface:#ffffff; --ink:#18252f; --muted:#4c626b;
+  --line:#bcd9dc; --chip:#e6f2f2; --warn:#7a5200; --warn-bg:#fdf3d7;
+  --radius:18px; --shadow:0 18px 44px rgba(10,43,54,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#071e26; --surface:#12262e; --ink:#eef7f5; --muted:#a9c4c9;
+    --line:#1f4450; --chip:#17363f; --warn:#ffd97a; --warn-bg:#3a2f10;
+    --shadow:0 18px 44px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Barlow",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;line-height:1.05;margin:0}
+a{color:var(--court-bright)}
+@media (prefers-color-scheme: dark){ a{color:var(--ball)} }
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+
+/* ---------- Hero: a pickleball court ---------- */
+.hero{background:linear-gradient(160deg,var(--navy-2) 0%,var(--navy) 100%);color:#eef7f5;position:relative;overflow:hidden}
+.hero .court-lines{position:absolute;inset:auto -120px -190px auto;width:640px;max-width:none;opacity:.28;pointer-events:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 8px;position:relative}
+.brand{display:flex;align-items:center;gap:12px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;letter-spacing:.4px;color:#fff;text-decoration:none}
+.logo-chip{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;padding:5px;flex:none;line-height:0}
+.logo-chip img{width:38px;height:38px;object-fit:contain;display:block}
+.hero-logo{background:#fff;border-radius:20px;padding:18px 22px;max-width:360px;margin-bottom:30px;box-shadow:var(--shadow);line-height:0}
+.hero-logo img{width:100%;height:auto;display:block}
+.footer-logo{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;max-width:250px;line-height:0}
+.footer-logo img{width:100%;height:auto;display:block}
+.demo-head .logo-chip{padding:3px;border-radius:9px}
+.demo-head .logo-chip img{width:28px;height:28px}
+.topnav{display:flex;gap:6px;flex-wrap:wrap}
+.topnav a{color:#cfe6e8;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.topnav a:hover{background:rgba(255,255,255,.1);color:#fff}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:44px 0 64px;position:relative}
+.eyebrow{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--ball);margin:0 0 14px}
+.hero h1{font-size:clamp(44px,7vw,76px);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.hero h1 .hl{color:var(--ball)}
+.hero .lede{font-size:20px;color:#cfe0e2;max-width:34em;margin:20px 0 28px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;
+  padding:14px 26px;font-weight:700;font-size:17px;text-decoration:none;border:2px solid transparent;min-height:52px;transition:transform .12s ease}
+.btn:active{transform:scale(.98)}
+.btn-ball{background:var(--ball);color:var(--ball-ink)}
+.btn-ghost{border-color:rgba(255,255,255,.55);color:#fff;background:transparent}
+.btn-court{background:var(--court);color:#fff}
+.hero-note{color:#a9c4c9;font-size:15px;margin-top:16px}
+.hero-note strong{color:#fff}
+
+/* ---------- Demo phone ---------- */
+.demo-shell{background:var(--surface);color:var(--ink);border-radius:34px;box-shadow:var(--shadow);
+  padding:14px;border:1px solid var(--line)}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 12px}
+.demo-head .club{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;display:flex;align-items:center;gap:9px}
+.demo-badge{background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:12.5px;
+  padding:5px 10px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.demo-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--chip);padding:6px;border-radius:16px}
+.demo-tabs button{border:0;background:transparent;border-radius:11px;font-weight:700;color:var(--muted);
+  padding:10px 4px;font-size:15px;min-height:48px}
+.demo-tabs button[aria-selected="true"]{background:var(--court);color:#fff}
+.demo-panel{padding:18px 6px 8px;min-height:430px}
+.demo-panel[hidden]{display:none}
+.panel-title{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;margin-bottom:2px}
+.panel-sub{color:var(--muted);font-size:15px;margin:0 0 16px}
+.lesson{display:flex;gap:14px;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);
+  border-radius:16px;padding:14px 16px;margin-bottom:10px;color:var(--ink);align-items:center}
+.lesson:hover{border-color:var(--court-bright)}
+.lesson .time{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;color:var(--court-bright);min-width:74px}
+@media (prefers-color-scheme: dark){ .lesson .time{color:var(--ball)} }
+.lesson .who{font-weight:700}
+.lesson .what{color:var(--muted);font-size:14.5px}
+.lesson .go{margin-left:auto;font-size:22px;color:var(--muted)}
+.tag{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.tag.plan{background:var(--ball);color:var(--ball-ink)}
+.tag.due{background:var(--warn-bg);color:var(--warn)}
+.avatar{width:58px;height:58px;border-radius:50%;background:var(--court);color:var(--ball);
+  display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif;
+  font-weight:700;font-size:24px;flex:none}
+.player-head{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.player-head .name{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;line-height:1}
+.player-head .meta{color:var(--muted);font-size:15px}
+.eval{margin:12px 0}
+.eval .row{display:flex;justify-content:space-between;font-weight:600;font-size:15.5px}
+.eval .bar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin-top:4px}
+.eval .fill{height:100%;background:var(--court-bright);border-radius:99px}
+.note-box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:16px}
+.note-box h4{margin:0 0 4px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note-box p{margin:0}
+.dupr-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.dupr-row .tag{padding:7px 13px;font-size:14px}
+.small{font-size:14px;color:var(--muted)}
+.drill{display:flex;gap:13px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);
+  border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.drill input{width:28px;height:28px;flex:none;margin:2px 0 0;accent-color:var(--court-bright)}
+.drill .d-name{font-weight:700}
+.drill .d-meta{color:var(--muted);font-size:14.5px}
+.drill.done .d-name{text-decoration:line-through;color:var(--muted)}
+.progress{height:12px;background:var(--chip);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.progress div{height:100%;width:0;background:var(--ball);transition:width .25s ease}
+.close-loop{display:none;background:var(--navy);color:#eef7f5;border-radius:16px;padding:16px;margin-top:14px}
+.close-loop.show{display:block}
+.close-loop strong{color:var(--ball)}
+.board-wrap{background:var(--court);border-radius:16px;padding:10px}
+.board-wrap svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.board-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.board-tools button{border:2px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:9px 18px;font-weight:700;min-height:48px}
+.board-tools button[aria-pressed="true"]{background:var(--court);color:#fff;border-color:var(--court)}
+.random-box{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;display:flex;gap:16px;align-items:center}
+.random-face{width:104px;height:104px;border-radius:20px;background:var(--chip);flex:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif}
+.random-face .num{font-size:52px;font-weight:700;line-height:1}
+.random-face .dir{font-size:22px;font-weight:700;line-height:1}
+.random-face.green{background:#1d7a3a;color:#fff}.random-face.red{background:#b3261e;color:#fff}
+
+/* ---------- Sections ---------- */
+section{padding:72px 0}
+section h2{font-size:clamp(34px,5vw,50px);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.section-lede{color:var(--muted);font-size:19px;max-width:40em;margin:14px 0 40px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:step}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.step .n{font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:700;color:var(--court-bright);line-height:1}
+@media (prefers-color-scheme: dark){ .step .n{color:var(--ball)} }
+.step h3{font-size:25px;font-weight:700;margin:10px 0 6px;text-transform:uppercase}
+.step p{margin:0;color:var(--muted)}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.feature .icon{width:48px;height:48px;border-radius:14px;background:var(--chip);
+  display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.feature .icon svg{width:26px;height:26px;stroke:var(--court-bright);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme: dark){ .feature .icon svg{stroke:var(--ball)} }
+.feature h3{font-size:25px;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+.feature p{margin:0;color:var(--muted)}
+.band{background:linear-gradient(160deg,var(--navy-2) 0%,var(--navy) 100%);color:#eef7f5}
+.band h2{color:#fff}.band .section-lede{color:#b9d6da}
+.band-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+.band ul{margin:0;padding:0;list-style:none}
+.band li{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.16);display:flex;gap:12px}
+.band li:last-child{border-bottom:0}
+.band li .tick{color:var(--ball);font-weight:700;flex:none}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch;margin-bottom:26px}
+.price-card{background:var(--surface);color:var(--ink);border-radius:24px;padding:30px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.price-card.featured{border:2px solid var(--court-bright)}
+.price-card .btn{margin-top:auto}
+.tier-name{font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.tier-who{color:var(--muted);margin:4px 0 18px}
+.price{font-family:"Barlow Condensed",sans-serif;font-size:76px;font-weight:700;line-height:.95}
+.price small{font-size:26px;color:var(--muted);font-weight:600}
+.price-annual{font-size:19px;font-weight:700;margin-top:8px}
+.price-annual span{color:var(--muted);font-weight:600}
+.price-card ul{list-style:none;margin:20px 0;padding:0}
+.price-card li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.price-card li:last-child{border-bottom:0}
+.price-card .tick{color:var(--court-bright);font-weight:700}
+@media (prefers-color-scheme: dark){ .price-card .tick{color:var(--ball)} }
+.builder{margin:26px 0 0;border:1px dashed var(--muted);border-radius:16px;padding:20px}
+.builder h3{font-size:24px;text-transform:uppercase;margin-bottom:6px}
+.builder label{display:block;font-weight:600;margin:14px 0 5px}
+.builder input,.builder select{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--bg);color:var(--ink);min-height:52px}
+.builder textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--bg);color:var(--ink);min-height:104px;resize:vertical}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 22px;margin-bottom:12px}
+.faq summary{font-weight:700;font-size:18px;padding:16px 0;cursor:pointer;min-height:44px}
+.faq p{color:var(--muted);margin:0 0 18px}
+footer{border-top:1px solid var(--line);padding:40px 0 calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));color:var(--muted)}
+footer .brand{color:var(--ink);font-size:24px}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:var(--court-deep);color:#fff;font-weight:600;
+  padding:14px 22px;border-radius:999px;box-shadow:var(--shadow);opacity:0;transition:all .25s ease;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:36px;padding:30px 0 52px}
+  .flow{grid-template-columns:1fr 1fr}
+  .features{grid-template-columns:1fr 1fr}
+  .band-grid{grid-template-columns:1fr}
+  .price-grid{grid-template-columns:1fr;max-width:560px}
+  section{padding:54px 0}
+}
+@media (max-width:560px){
+  body{font-size:16.5px}
+  .flow,.features,.price-grid{grid-template-columns:1fr}
+  .topnav{display:none}
+  .demo-panel{min-height:0}
+  .lesson .time{min-width:62px;font-size:19px}
+  .random-box{flex-direction:column;align-items:stretch}
+  .random-face{width:100%;height:120px}
+  .price{font-size:68px}
+  .btn{width:100%}
+  .cta-row .btn{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="court-lines" viewBox="0 0 440 220" aria-hidden="true">
+    <g fill="none" stroke="#ffffff" stroke-width="3">
+      <rect x="6" y="6" width="428" height="208"/>
+      <line x1="220" y1="6" x2="220" y2="214"/>
+      <line x1="136" y1="6" x2="136" y2="214"/>
+      <line x1="304" y1="6" x2="304" y2="214"/>
+      <line x1="6" y1="110" x2="136" y2="110"/>
+      <line x1="304" y1="110" x2="434" y2="110"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="#top"><span class="logo-chip"><img src="assets/logo-shield.png" alt="" width="611" height="609"></span>RallyCoach</a>
+      <nav class="topnav" aria-label="Page sections">
+        <a href="#demo">Demo</a><a href="#features">Features</a>
+        <a href="#pricing">Pricing</a><a href="#beta">Beta access</a>
+      </nav>
+    </div>
+    <div class="hero-grid" id="top">
+      <div>
+        <div class="hero-logo"><img src="assets/logo-full.png" alt="RallyCoach — Powered by CourtIQ" width="900" height="594"></div>
+        <p class="eyebrow">The coaching platform for pickleball instructors and programs</p>
+        <h1>Every lesson, planned before you <span class="hl">step on court.</span></h1>
+        <p class="lede">RallyCoach brings lesson scheduling, session planning, player development records, payments and lesson packages together in a single mobile platform — built for independent pickleball instructors and multi-coach programs.</p>
+        <div class="cta-row">
+          <a class="btn btn-ball" href="#demo">Explore the demo</a>
+          <a class="btn btn-ghost" href="#beta">Request beta access</a>
+        </div>
+        <p class="hero-note"><strong>$10 CAD/month for individual instructors · $19 CAD/month per club · $29 CAD/month for large clubs</strong> — annual billing includes two months free. A 14-day free trial will be available when registration opens.</p>
+      </div>
+
+      <!-- ============ INTERACTIVE DEMO ============ -->
+      <div class="demo-shell" id="demo" aria-label="Interactive RallyCoach demo">
+        <div class="demo-head">
+          <span class="club"><span class="logo-chip"><img src="assets/logo-shield.png" alt="" width="611" height="609"></span> Maplewood Pickleball Club</span>
+          <span class="demo-badge">Demo · Sample players</span>
+        </div>
+        <div class="demo-tabs" role="tablist" aria-label="Demo screens">
+          <button role="tab" id="tab-today" aria-selected="true" aria-controls="panel-today" data-panel="today">Today</button>
+          <button role="tab" id="tab-player" aria-selected="false" aria-controls="panel-player" data-panel="player">Player</button>
+          <button role="tab" id="tab-plan" aria-selected="false" aria-controls="panel-plan" data-panel="plan">Plan</button>
+          <button role="tab" id="tab-board" aria-selected="false" aria-controls="panel-board" data-panel="board">Board</button>
+        </div>
+
+        <div class="demo-panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today">
+          <p class="panel-title">Today&rsquo;s schedule</p>
+          <p class="panel-sub">Select a lesson to view its plan. This is sample data — nothing you tap here is saved.</p>
+          <button class="lesson" data-goto="plan">
+            <span class="time">9:00 AM</span>
+            <span><span class="who">Priya Nair</span><br>
+            <span class="what">Private lesson · Court 2</span><br>
+            <span class="tag plan">Session plan ready</span></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <button class="lesson" data-goto="player">
+            <span class="time">10:30 AM</span>
+            <span><span class="who">Marcus Bell &amp; Dana Whitfield</span><br>
+            <span class="what">Semi-private · Court 2</span><br>
+            <span class="tag">Package: 3 credits remaining</span></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <button class="lesson" data-goto="plan">
+            <span class="time">12:00 PM</span>
+            <span><span class="who">Beginner clinic — 6 players</span><br>
+            <span class="what">Group clinic · Courts 4–5</span><br>
+            <span class="tag due">2 payments due</span></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <button class="lesson" data-goto="player">
+            <span class="time">4:00 PM</span>
+            <span><span class="who">Tom Ellery</span><br>
+            <span class="what">Private lesson · Court 1</span><br>
+            <span class="tag">Awaiting confirmation</span></span>
+            <span class="go" aria-hidden="true">›</span>
+          </button>
+          <p class="small">Private lessons, semi-private sessions and clinics appear on a single schedule, each with a clear status — awaiting confirmation, confirmed, completed and logged.</p>
+        </div>
+
+        <div class="demo-panel" id="panel-player" role="tabpanel" aria-labelledby="tab-player" hidden>
+          <div class="player-head">
+            <span class="avatar" aria-hidden="true">PN</span>
+            <span>
+              <span class="name">Priya Nair</span><br>
+              <span class="meta">12 lessons · last lesson Tuesday</span>
+            </span>
+          </div>
+          <div class="eval"><div class="row"><span>Third-shot drop</span><span>7 / 10</span></div>
+            <div class="bar"><div class="fill" style="width:70%"></div></div></div>
+          <div class="eval"><div class="row"><span>Dinking consistency</span><span>6 / 10</span></div>
+            <div class="bar"><div class="fill" style="width:60%"></div></div></div>
+          <div class="eval"><div class="row"><span>Serve &amp; return depth</span><span>8 / 10</span></div>
+            <div class="bar"><div class="fill" style="width:80%"></div></div></div>
+          <div class="eval"><div class="row"><span>Transition-zone resets</span><span>4 / 10</span></div>
+            <div class="bar"><div class="fill" style="width:40%"></div></div></div>
+          <div class="note-box">
+            <h4>Next focus</h4>
+            <p>Resets from the transition zone — she rushes the kitchen line after a good drop. Slow the feet, paddle up, let the ball come to her.</p>
+          </div>
+          <div class="dupr-row">
+            <span class="tag">DUPR singles 3.82</span>
+            <span class="tag">DUPR doubles 3.95</span>
+          </div>
+          <p class="small">Skill evaluations are scored from 1 to 10. DUPR ratings are recorded on the player profile for reference and are entered manually by the coach; they are not synced automatically.</p>
+        </div>
+
+        <div class="demo-panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+          <p class="panel-title">Priya Nair — 9:00 AM session plan</p>
+          <p class="panel-sub">Prepared from the notes from her previous lesson. Check off each drill courtside as the session progresses.</p>
+          <div class="progress" aria-hidden="true"><div id="plan-progress"></div></div>
+          <label class="drill"><input type="checkbox" class="drill-check" aria-label="Mark cross-court dink rally done">
+            <span><span class="d-name">Cross-court dink rally</span><br>
+            <span class="d-meta">Drill · 10 min · consistency first, then move her wide</span></span></label>
+          <label class="drill"><input type="checkbox" class="drill-check" aria-label="Mark third-shot drop ladder done">
+            <span><span class="d-name">Third-shot drop ladder</span><br>
+            <span class="d-meta">Drill · 15 min · 7 of 10 in the kitchen before moving back</span></span></label>
+          <label class="drill"><input type="checkbox" class="drill-check" aria-label="Mark transition-zone resets done">
+            <span><span class="d-name">Transition-zone resets</span><br>
+            <span class="d-meta">Live balls · 15 min · her next focus — feed hard, reset soft</span></span></label>
+          <label class="drill"><input type="checkbox" class="drill-check" aria-label="Mark skinny singles done">
+            <span><span class="d-name">Skinny singles to finish</span><br>
+            <span class="d-meta">Live play · 15 min · points only count after a drop</span></span></label>
+          <p class="small" id="plan-status">0 of 4 complete. Each player&rsquo;s drill and live-play balance is retained for the next session.</p>
+          <div class="close-loop" id="close-loop">
+            <strong>Session complete — close the loop.</strong><br>
+            Log the lesson, record payment or deduct a package credit, and note Priya&rsquo;s priorities for next time. That note becomes the starting point for her next session plan.
+          </div>
+        </div>
+
+        <div class="demo-panel" id="panel-board" role="tabpanel" aria-labelledby="tab-board" hidden>
+          <p class="panel-title">Coaching board</p>
+          <p class="panel-sub">A regulation court drawn to scale. Select X or O, then tap the court to position players.</p>
+          <div class="board-wrap">
+            <svg id="court-svg" viewBox="0 0 440 220" role="img" aria-label="Pickleball court diagram. Tap to place the selected marker.">
+              <rect x="4" y="4" width="432" height="212" fill="none" stroke="#ffffff" stroke-width="3"/>
+              <line x1="220" y1="4" x2="220" y2="216" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 5"/>
+              <line x1="136" y1="4" x2="136" y2="216" stroke="#ffffff" stroke-width="3"/>
+              <line x1="304" y1="4" x2="304" y2="216" stroke="#ffffff" stroke-width="3"/>
+              <line x1="4" y1="110" x2="136" y2="110" stroke="#ffffff" stroke-width="3"/>
+              <line x1="304" y1="110" x2="436" y2="110" stroke="#ffffff" stroke-width="3"/>
+              <g id="markers" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="30" text-anchor="middle"></g>
+            </svg>
+          </div>
+          <div class="board-tools" role="group" aria-label="Board tools">
+            <button id="tool-x" aria-pressed="true">✕ Place X</button>
+            <button id="tool-o" aria-pressed="false">○ Place O</button>
+            <button id="tool-undo">Undo</button>
+            <button id="tool-clear">Clear</button>
+          </div>
+          <div class="random-box">
+            <div class="random-face" id="random-face" aria-live="polite">
+              <span class="num" id="random-num">?</span>
+              <span class="dir" id="random-dir">select Generate</span>
+            </div>
+            <div>
+              <p class="panel-title" style="font-size:23px">Random tool</p>
+              <p class="small" style="margin:4px 0 12px">Large-format numbers, colours and directions for reaction training — legible from across the court, with silent auto-repeat available in the full application.</p>
+              <button class="btn btn-court" id="random-btn" style="padding:12px 24px">Generate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section aria-labelledby="flow-h">
+  <div class="wrap">
+    <h2 id="flow-h">A complete lesson workflow</h2>
+    <p class="section-lede">Many instructors manage their practice across a calendar, a notes application, a payment spreadsheet and memory. RallyCoach consolidates the entire lesson cycle in one system.</p>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><h3>Schedule</h3>
+        <p>Book private lessons, semi-private sessions and clinics, with clear visibility into which bookings await confirmation and which are confirmed.</p></div>
+      <div class="step"><div class="n">2</div><h3>Plan</h3>
+        <p>Prepare the session plan directly on the scheduled lesson, drawing on each player&rsquo;s development notes and current priorities. Select drills and set the balance between drill work and live play.</p></div>
+      <div class="step"><div class="n">3</div><h3>Teach</h3>
+        <p>Check off drills courtside and illustrate positioning on the coaching board. Where court connectivity is unavailable, RallyCoach continues to work offline and synchronizes when a connection returns.</p></div>
+      <div class="step"><div class="n">4</div><h3>Log</h3>
+        <p>Complete the record: log the lesson, record payment or deduct a package credit, and document each player&rsquo;s priorities for the next session.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="features-h" style="padding-top:0">
+  <div class="wrap">
+    <h2 id="features-h">Designed for professional coaching practice</h2>
+    <p class="section-lede">Every capability below is available in the current release of RallyCoach and is in daily use for real lessons — this is a working product, not a concept.</p>
+    <div class="features">
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg></div>
+        <h3>Lesson scheduling</h3>
+        <p>Private and group instruction on a single schedule, with defined statuses from awaiting confirmation through completed and logged.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h3>Lesson planning</h3>
+        <p>Session plans are built directly on the scheduled lesson, starting from a seeded drill library, with each player&rsquo;s preferred drill and live-play balance retained between sessions and courtside check-off during instruction.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></div>
+        <h3>Player development records</h3>
+        <p>Structured skill evaluations scored from 1 to 10, coaching notes and defined development priorities for every player, with DUPR fields on the profile — entered manually for convenient reference.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg></div>
+        <h3>Payments &amp; lesson packages</h3>
+        <p>Record payment with each logged lesson, sell lesson packages and track credits as they are redeemed — eliminating separate spreadsheet reconciliation.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="12" y1="4" x2="12" y2="18"/><line x1="3" y1="11" x2="8" y2="11"/><line x1="16" y1="11" x2="21" y2="11"/></svg></div>
+        <h3>Coaching board &amp; reaction training</h3>
+        <p>A digital whiteboard court drawn to scale, with drawing, player markers and arrows, complemented by a random number, colour and direction tool for reaction training.</p>
+      </div>
+      <div class="feature">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/><line x1="2" y1="2" x2="22" y2="22"/></svg></div>
+        <h3>Full offline capability</h3>
+        <p>Limited connectivity is common at court facilities. Instruction, session tracking and lesson logging continue uninterrupted; all activity is stored on your device and synchronizes once you are back online.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="clubs-h">
+  <div class="wrap band-grid">
+    <div>
+      <h2 id="clubs-h">For independent instructors and coaching programs alike</h2>
+      <p class="section-lede" style="margin-bottom:0">For the independent instructor, the Individual plan provides a complete practice management system — roster, schedule and development records for up to 100 players. For organizations with a coaching staff, the Club plan (up to 500 players) and Large club plan (up to 1,000 players) give every coach a shared player roster within your organization, ensuring that each player&rsquo;s notes and history remain consistent regardless of which instructor delivers the lesson. Separate organizations never see each other&rsquo;s players, and each organization&rsquo;s data is fully separate, with defined roles for owners, administrators and coaches.</p>
+    </div>
+    <ul>
+      <li><span class="tick">✓</span><span><strong>Shared player roster within your organization</strong> — every coach in your organization works from the same player records, evaluations and notes.</span></li>
+      <li><span class="tick">✓</span><span><strong>Role-based access</strong> — owners and administrators manage the program; coaches instruct and log sessions.</span></li>
+      <li><span class="tick">✓</span><span><strong>Complete data separation</strong> — your players are never visible to another organization.</span></li>
+      <li><span class="tick">✓</span><span><strong>Capacity that scales</strong> — up to 100 players for individual instructors, 500 on Club, and 1,000 on Large club.</span></li>
+      <li><span class="tick">✓</span><span><strong>Mobile-first design</strong> — built for efficient one-handed use, courtside, between rallies.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="pricing" aria-labelledby="pricing-h">
+  <div class="wrap">
+    <h2 id="pricing-h">Transparent, flat-rate pricing</h2>
+    <p class="section-lede">Three plans, priced by program size — never per coach. Independent instructors pay $10 CAD per month. Clubs pay $19 CAD per month in total for the entire coaching staff, and large clubs pay $29 CAD per month. Player capacities are generous, so a typical roster will not approach the limits.</p>
+    <div class="price-grid">
+      <div class="price-card">
+        <p class="tier-name">Individual</p>
+        <p class="tier-who">For the independent instructor: one coach, a dedicated roster of up to 100 players.</p>
+        <div class="price">$10<small> CAD / month</small></div>
+        <p class="price-annual">or $100 CAD/year <span>— includes two months free</span></p>
+        <ul>
+          <li><span class="tick">✓</span><span>One instructor, up to 100 players</span></li>
+          <li><span class="tick">✓</span><span>A dedicated player roster with evaluations and development notes</span></li>
+          <li><span class="tick">✓</span><span>Scheduling, session planning, lesson logging, payments and packages</span></li>
+          <li><span class="tick">✓</span><span>Coaching board, reaction-training tool and full offline courtside use</span></li>
+          <li><span class="tick">✓</span><span><strong>14-day free trial</strong> available when registration opens</span></li>
+          <li><span class="tick">✓</span><span>Should a payment lapse, <strong>14 days of read-only access</strong> are provided before service ends — your records remain available throughout</span></li>
+        </ul>
+        <a class="btn btn-court" href="#beta" style="width:100%">Request beta access</a>
+      </div>
+      <div class="price-card featured">
+        <p class="tier-name">Club</p>
+        <p class="tier-who">For coaching programs with multiple instructors and a shared player roster within your organization, for up to 500 players.</p>
+        <div class="price">$19<small> CAD / month per club</small></div>
+        <p class="price-annual">or $190 CAD/year <span>— includes two months free</span></p>
+        <ul>
+          <li><span class="tick">✓</span><span>Your entire coaching staff included — $19 CAD in total, never per coach</span></li>
+          <li><span class="tick">✓</span><span>Capacity for up to 500 players in your organization</span></li>
+          <li><span class="tick">✓</span><span>Shared player roster within your organization, with evaluations and development notes</span></li>
+          <li><span class="tick">✓</span><span>Defined roles for owners, administrators and coaches</span></li>
+          <li><span class="tick">✓</span><span>Scheduling, session planning, lesson logging, payments and packages</span></li>
+          <li><span class="tick">✓</span><span>Coaching board, reaction-training tool and full offline courtside use</span></li>
+          <li><span class="tick">✓</span><span><strong>14-day free trial</strong> available when registration opens</span></li>
+          <li><span class="tick">✓</span><span>Should a payment lapse, <strong>14 days of read-only access</strong> are provided before service ends — your records remain available throughout</span></li>
+        </ul>
+        <a class="btn btn-court" href="#beta" style="width:100%">Request beta access</a>
+      </div>
+      <div class="price-card">
+        <p class="tier-name">Large club</p>
+        <p class="tier-who">For larger organizations with multiple instructors and a shared player roster within your organization, for up to 1,000 players.</p>
+        <div class="price">$29<small> CAD / month per club</small></div>
+        <p class="price-annual">or $290 CAD/year <span>— includes two months free</span></p>
+        <ul>
+          <li><span class="tick">✓</span><span>Your entire coaching staff included — $29 CAD in total, never per coach</span></li>
+          <li><span class="tick">✓</span><span>Capacity for up to 1,000 players in your organization</span></li>
+          <li><span class="tick">✓</span><span>Shared player roster within your organization, with evaluations and development notes</span></li>
+          <li><span class="tick">✓</span><span>Defined roles for owners, administrators and coaches</span></li>
+          <li><span class="tick">✓</span><span>Scheduling, session planning, lesson logging, payments and packages</span></li>
+          <li><span class="tick">✓</span><span>Coaching board, reaction-training tool and full offline courtside use</span></li>
+          <li><span class="tick">✓</span><span><strong>14-day free trial</strong> available when registration opens</span></li>
+          <li><span class="tick">✓</span><span>Should a payment lapse, <strong>14 days of read-only access</strong> are provided before service ends — your records remain available throughout</span></li>
+        </ul>
+        <a class="btn btn-court" href="#beta" style="width:100%">Request beta access</a>
+      </div>
+    </div>
+    <p style="color:var(--muted);max-width:44em;margin:0">Registration is not yet open to the public. RallyCoach is entering a closed beta with a select group of instructors and programs, ensuring the onboarding experience is refined before general release. Request beta access below and you will be contacted when a place becomes available.</p>
+  </div>
+</section>
+
+<section id="beta" aria-labelledby="beta-h" style="padding-top:0">
+  <div class="wrap">
+    <h2 id="beta-h">Request beta access</h2>
+    <p class="section-lede">Beta participants receive personal onboarding and contribute directly to the product roadmap. Complete the form below to generate a short request message — nothing is submitted or stored on this page.</p>
+    <div class="builder">
+      <h3>Beta access request</h3>
+      <label for="b-name">Full name</label>
+      <input id="b-name" type="text" autocomplete="name" placeholder="e.g. Sam Rivera">
+      <label for="b-club">Club or coaching practice</label>
+      <input id="b-club" type="text" placeholder="e.g. Rivera Pickleball Coaching">
+      <label for="b-coaches">Number of coaches</label>
+      <select id="b-coaches">
+        <option>Individual instructor (one coach)</option><option>2–3 coaches</option>
+        <option>4–6 coaches</option><option>7 or more coaches</option>
+      </select>
+      <label for="b-msg">Request message</label>
+      <textarea id="b-msg" readonly></textarea>
+      <div class="cta-row" style="margin-top:16px">
+        <button class="btn btn-court" id="b-copy" type="button">Copy message</button>
+        <a class="btn" id="b-mail" href="#" style="border-color:var(--line);color:var(--ink)">Open in email</a>
+      </div>
+      <p class="small" style="margin-top:12px">Please send your request to the RallyCoach team. Beta places are limited while our onboarding remains hands-on.</p>
+    </div>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h" style="padding-top:0">
+  <div class="wrap">
+    <h2 id="faq-h" style="margin-bottom:32px">Frequently asked questions</h2>
+    <details><summary>Is RallyCoach available now?</summary>
+      <p>The application itself is live and in daily use for real lessons — scheduling, session planning, lesson logging, payments and the coaching tools are all operational. Public registration and billing are not yet open; the beta program is the next step toward general release.</p></details>
+    <details><summary>Does RallyCoach integrate with DUPR?</summary>
+      <p>DUPR ratings can be recorded on player profiles today — entered manually by the coach and kept readily available courtside. DUPR integration is planned, so look for it in future updates. Automatic sync is not available in the current release.</p></details>
+    <details><summary>What happens if I do not continue after the trial?</summary>
+      <p>You will receive 14 days of read-only access before service ends — your schedule, player records and notes remain visible throughout; only the ability to add new entries is suspended. There is no abrupt loss of access on the morning of a lesson.</p></details>
+    <details><summary>Which plan is right for my practice?</summary>
+      <p>For the independent instructor, the Individual plan at $10 CAD/month covers one coach and up to 100 players. For programs with a coaching staff and a shared player roster within their organization, the Club plan at $19 CAD/month covers up to 500 players, and the Large club plan at $29 CAD/month covers up to 1,000 players. Club pricing is charged per organization, never per coach, and annual billing includes two months free on every plan.</p></details>
+    <details><summary>I coach independently. Is RallyCoach more than I need?</summary>
+      <p>Independent instructors are precisely who RallyCoach was built for first, and the Individual plan is priced accordingly — $10 CAD/month for one coach and up to 100 players. The multi-coach capabilities become relevant only if your program grows; until then, RallyCoach manages your schedule, your players and your session plans.</p></details>
+    <details><summary>Who is behind RallyCoach?</summary>
+      <p>RallyCoach is developed by the RallyCoach team in Ontario, Canada, working with pickleball instructors and coaching programs. Our beta program is the next step toward general release, and participant feedback will help shape future updates.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="footer-logo"><img src="assets/logo-full.png" alt="RallyCoach — Powered by CourtIQ" width="900" height="594"></span></a>
+    <p>The coaching platform for pickleball instructors and programs: lesson scheduling, session planning and player development records.<br>
+    RallyCoach is built in Ontario, Canada.<br>
+    Players shown in the demo are fictional.<br>
+    <a href="mailto:support@rallycoach.ca">support@rallycoach.ca</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var toast=document.getElementById('toast'),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show')},2600);
+  }
+
+  /* Demo tabs */
+  var tabs=Array.prototype.slice.call(document.querySelectorAll('.demo-tabs button'));
+  function showPanel(name){
+    tabs.forEach(function(t){
+      var on=t.getAttribute('data-panel')===name;
+      t.setAttribute('aria-selected',on?'true':'false');
+      document.getElementById('panel-'+t.getAttribute('data-panel')).hidden=!on;
+    });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){showPanel(t.getAttribute('data-panel'))});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'),function(el){
+    el.addEventListener('click',function(){showPanel(el.getAttribute('data-goto'))});
+  });
+
+  /* Lesson plan tick-off */
+  var checks=Array.prototype.slice.call(document.querySelectorAll('.drill-check'));
+  var progress=document.getElementById('plan-progress');
+  var status=document.getElementById('plan-status');
+  var closeLoop=document.getElementById('close-loop');
+  function updatePlan(){
+    var done=checks.filter(function(c){return c.checked}).length;
+    checks.forEach(function(c){c.closest('.drill').classList.toggle('done',c.checked)});
+    progress.style.width=(done/checks.length*100)+'%';
+    status.textContent=done+' of '+checks.length+' complete. Each player\u2019s drill and live-play balance is retained for the next session.';
+    closeLoop.classList.toggle('show',done===checks.length);
+    if(done===checks.length) showToast('Session plan complete — ready to log the lesson.');
+  }
+  checks.forEach(function(c){c.addEventListener('change',updatePlan)});
+
+  /* Coaching board */
+  var svg=document.getElementById('court-svg');
+  var markers=document.getElementById('markers');
+  var tool='X', placed=[];
+  var toolX=document.getElementById('tool-x'), toolO=document.getElementById('tool-o');
+  function setTool(t){
+    tool=t;
+    toolX.setAttribute('aria-pressed',t==='X'?'true':'false');
+    toolO.setAttribute('aria-pressed',t==='O'?'true':'false');
+  }
+  toolX.addEventListener('click',function(){setTool('X')});
+  toolO.addEventListener('click',function(){setTool('O')});
+  function addMarker(x,y,kind){
+    var NS='http://www.w3.org/2000/svg';
+    var g=document.createElementNS(NS,'g');
+    var circle=document.createElementNS(NS,'circle');
+    circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r',19);
+    circle.setAttribute('fill',kind==='X'?'#d4ec4e':'#ffffff');
+    var text=document.createElementNS(NS,'text');
+    text.setAttribute('x',x);text.setAttribute('y',y+10);
+    text.setAttribute('fill','#0a2b36');
+    text.textContent=kind==='X'?'\u2715':'O';
+    g.appendChild(circle);g.appendChild(text);
+    markers.appendChild(g);placed.push(g);
+  }
+  /* Starting positions: a doubles pair each side */
+  addMarker(120,55,'X');addMarker(120,165,'X');
+  addMarker(320,55,'O');addMarker(320,165,'O');
+  svg.addEventListener('click',function(ev){
+    var r=svg.getBoundingClientRect();
+    var x=(ev.clientX-r.left)/r.width*440;
+    var y=(ev.clientY-r.top)/r.height*220;
+    x=Math.max(24,Math.min(416,x));y=Math.max(24,Math.min(196,y));
+    addMarker(Math.round(x),Math.round(y),tool);
+  });
+  document.getElementById('tool-undo').addEventListener('click',function(){
+    var last=placed.pop();
+    if(last) markers.removeChild(last);
+  });
+  document.getElementById('tool-clear').addEventListener('click',function(){
+    placed.forEach(function(g){markers.removeChild(g)});
+    placed=[];
+  });
+
+  /* Random tool */
+  var face=document.getElementById('random-face');
+  var num=document.getElementById('random-num');
+  var dir=document.getElementById('random-dir');
+  var dirs=[['N','\u2191 North'],['E','\u2192 East'],['S','\u2193 South'],['W','\u2190 West']];
+  document.getElementById('random-btn').addEventListener('click',function(){
+    var n=1+Math.floor(Math.random()*8);
+    var green=Math.random()<0.5;
+    var d=dirs[Math.floor(Math.random()*dirs.length)];
+    num.textContent=n;
+    dir.textContent=d[1]+' \u00B7 '+(green?'green':'red');
+    face.className='random-face '+(green?'green':'red');
+  });
+
+  /* Beta message builder — nothing is submitted or saved */
+  var bName=document.getElementById('b-name'),bClub=document.getElementById('b-club'),
+      bCoaches=document.getElementById('b-coaches'),bMsg=document.getElementById('b-msg'),
+      bMail=document.getElementById('b-mail');
+  function updateBeta(){
+    var name=bName.value.trim()||'[your name]';
+    var club=bClub.value.trim()||'[your club or coaching practice]';
+    var text='Hello RallyCoach team,\n\nI would like to request access to the RallyCoach beta program.\n\n'+
+      'Name: '+name+'\nClub / coaching practice: '+club+'\nNumber of coaches: '+bCoaches.value+'\n\n'+
+      'I reviewed the product demonstration and would welcome the opportunity to evaluate RallyCoach with my own lessons.';
+    bMsg.value=text;
+    bMail.href='mailto:support@rallycoach.ca?subject='+encodeURIComponent('RallyCoach beta access request')+
+      '&body='+encodeURIComponent(text);
+  }
+  [bName,bClub].forEach(function(el){el.addEventListener('input',updateBeta)});
+  bCoaches.addEventListener('change',updateBeta);
+  updateBeta();
+  document.getElementById('b-copy').addEventListener('click',function(){
+    function done(){showToast('Request message copied — paste it into an email or message to the RallyCoach team.')}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(bMsg.value).then(done,function(){
+        bMsg.select();document.execCommand('copy');done();
+      });
+    }else{
+      bMsg.select();document.execCommand('copy');done();
+    }
+  });
+})();
+</script>
+</body>
+</html>
